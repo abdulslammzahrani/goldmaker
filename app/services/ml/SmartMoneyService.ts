@@ -139,7 +139,7 @@ export function detectOrderBlocks(candles: CandleData[]): OrderBlock[] {
         if (candles[j].low <= prevCandle.high) {
           isMitigated = true;
           mitigatedAt = typeof candles[j].time === 'number' 
-            ? candles[j].time 
+            ? (candles[j].time as number) 
             : new Date(candles[j].time).getTime();
           break;
         }
@@ -175,7 +175,7 @@ export function detectOrderBlocks(candles: CandleData[]): OrderBlock[] {
         if (candles[j].high >= prevCandle.low) {
           isMitigated = true;
           mitigatedAt = typeof candles[j].time === 'number' 
-            ? candles[j].time 
+            ? (candles[j].time as number) 
             : new Date(candles[j].time).getTime();
           break;
         }
@@ -453,7 +453,7 @@ export function detectLiquidityPools(candles: CandleData[]): LiquidityPool[] {
         if (candles[i].high > avgPrice) {
           isSwept = true;
           sweptAt = typeof candles[i].time === 'number' 
-            ? candles[i].time 
+            ? (candles[i].time as number) 
             : new Date(candles[i].time).getTime();
           break;
         }
@@ -489,7 +489,7 @@ export function detectLiquidityPools(candles: CandleData[]): LiquidityPool[] {
         if (candles[i].low < avgPrice) {
           isSwept = true;
           sweptAt = typeof candles[i].time === 'number' 
-            ? candles[i].time 
+            ? (candles[i].time as number) 
             : new Date(candles[i].time).getTime();
           break;
         }

@@ -62,10 +62,10 @@ export {
 export { SmartSpeculationChart, default as SmartSpeculationChartDefault } from './SmartSpeculationChart';
 
 // Re-export existing components
-export { default as ActiveSignalCard } from './ActiveSignalCard';
-export { default as EntryExitPanel } from './EntryExitPanel';
-export { default as LivePriceCard } from './LivePriceCard';
-export { default as MarketSpeedMeter } from './MarketSpeedMeter';
-export { default as QuickTradeButtons as LegacyQuickTradeButtons } from './QuickTradeButtons';
-export { default as ScalpingTools } from './ScalpingTools';
-export { default as TrendIndicator } from './TrendIndicator';
+export { ActiveSignalCard } from './ActiveSignalCard';
+export { EntryExitPanel } from './EntryExitPanel';
+export { LivePriceCard } from './LivePriceCard';
+export { MarketSpeedMeter } from './MarketSpeedMeter';
+export { QuickTradeButtons as LegacyQuickTradeButtons } from './QuickTradeButtons';
+export { ScalpingTools } from './ScalpingTools';
+export { TrendIndicator } from './TrendIndicator';

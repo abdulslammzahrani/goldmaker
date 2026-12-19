@@ -41,7 +41,7 @@ export interface ChartLayerConfig {
   id: string;
   name: string;
   nameAr: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
   enabled: boolean;
   color: string;
 }
@@ -132,7 +132,7 @@ const TRADING_MODES: {
   nameAr: string;
   description: string;
   descriptionAr: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
   color: string;
   defaultLayers: string[];
 }[] = [
@@ -217,7 +217,7 @@ export function ChartControlPanel({
   return (
     <div className="relative">
       {/* Compact Header */}
-      <div className="flex items-center gap-2 bg-zinc-900/90 backdrop-blur-xl rounded-xl p-2 border border-zinc-800/50">
+      <div className="flex flex-wrap items-center gap-2 bg-zinc-900/90 backdrop-blur-xl rounded-xl p-2 border border-zinc-800/50">
         {/* Mode Selector Button */}
         <button
           onClick={() => setShowModeSelector(!showModeSelector)}

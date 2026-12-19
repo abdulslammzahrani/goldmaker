@@ -198,7 +198,7 @@ export function checkTradingSignals(input: TradingAlertsInput): TradingSignal | 
   }
   
   // 5. تحليل فيبوناتشي
-  if (fibAnalysis?.isInGoldenZone) {
+  if (fibAnalysis?.primarySetup?.priceInGoldenZone) {
     sources.levels = true;
     confidence += 15;
     reasons.push('In Fibonacci Golden Zone');

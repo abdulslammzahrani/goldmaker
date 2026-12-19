@@ -1,7 +1,8 @@
 import { motion } from 'motion/react';
 import { Newspaper, Eye, TrendingUp, Brain, Zap } from 'lucide-react';
 
-type NavItem = 'intel' | 'godview' | 'portfolio' | 'institutional' | 'news' | 'calendar' | 'prediction' | 'speculation';
+import type { NavItem } from '../types/navigation';
+import { isScreenEnabled } from '../config/launch';
 
 interface BottomNavProps {
   active: NavItem;
@@ -15,7 +16,7 @@ export function BottomNav({ active, onNavigate }: BottomNavProps) {
     { id: 'news' as NavItem, icon: Newspaper, label: 'الأخبار' },
     { id: 'godview' as NavItem, icon: Eye, label: 'الرؤية الشاملة', isPremium: true },
     { id: 'portfolio' as NavItem, icon: TrendingUp, label: 'التداول' },
-  ];
+  ].filter((item) => isScreenEnabled(item.id));
 
   return (
     <div className="fixed bottom-0 left-0 right-0 bg-zinc-950/95 backdrop-blur-md border-t border-zinc-800 z-50">

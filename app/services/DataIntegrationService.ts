@@ -142,6 +142,10 @@ export interface GoldPriceData {
   change24h: number;
   changePercent24h: number;
   source: string;
+  dayHigh?: number;
+  dayLow?: number;
+  volume?: number;
+  avgVolume?: number;
 }
 
 export interface NewsArticle {
@@ -228,27 +232,35 @@ interface APIConfig {
   };
 }
 
-// Get API keys from environment variables
+// Paid APIs are called through our own server proxy (/api/proxy, see api/proxy.ts),
+// which adds the secret keys on the server. The keys are never in the browser bundle.
+// Set VITE_ENABLE_API_PROXY=false to turn these sources off (for example with plain `vite dev`).
+const API_PROXY_ENABLED = import.meta.env.VITE_ENABLE_API_PROXY !== "false";
+const PROXY_FLAG = API_PROXY_ENABLED ? "server" : "";
+const proxyBase = (provider: string) =>
+  `${typeof window !== "undefined" ? window.location.origin : ""}/api/proxy/${provider}`;
+
 const getAPIConfig = (): APIConfig => {
   return {
     goldAPI: {
-      apiKey: import.meta.env.VITE_GOLDAPI_KEY || "",
-      baseUrl: "https://www.goldapi.io/api",
+      apiKey: PROXY_FLAG,
+      baseUrl: proxyBase("goldapi"),
     },
     newsAPI: {
-      apiKey: import.meta.env.VITE_NEWSAPI_KEY || "",
-      baseUrl: "https://newsapi.org/v2",
+      apiKey: PROXY_FLAG,
+      baseUrl: proxyBase("newsapi"),
     },
     alphaVantage: {
-      apiKey: import.meta.env.VITE_ALPHA_VANTAGE_KEY || "",
-      baseUrl: "https://www.alphavantage.co/query",
+      apiKey: PROXY_FLAG,
+      baseUrl: proxyBase("alphavantage"),
     },
     fred: {
-      apiKey: import.meta.env.VITE_FRED_API_KEY || "",
-      baseUrl: "https://api.stlouisfed.org/fred",
+      apiKey: PROXY_FLAG,
+      baseUrl: proxyBase("fred"),
     },
     twitter: {
-      bearerToken: import.meta.env.VITE_TWITTER_BEARER_TOKEN || "",
+      // Not proxied yet: a bearer token must never be shipped to the browser.
+      bearerToken: "",
       baseUrl: "https://api.twitter.com/2",
     },
     binance: {
@@ -991,7 +1003,11 @@ export async function getNewsFromNewsAPI(
 async function fetchRSSThroughProxy(url: string): Promise<string> {
   // Try multiple CORS proxy services - prioritize most reliable ones
   const proxies = [
-    // Most reliable proxies first
+    // Our own server-side fetcher first (api/rss.ts): fast, cached, no third party.
+    ...(API_PROXY_ENABLED
+      ? [{ url: `${typeof window !== "undefined" ? window.location.origin : ""}/api/rss?url=${encodeURIComponent(url)}`, parseJson: false }]
+      : []),
+    // Public CORS proxies as a fallback
     {
       url: `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
       parseJson: false,
@@ -1406,8 +1422,6 @@ export async function getNews(): Promise<NewsArticle[]> {
 
   // Try JSON-based news APIs first (better CORS support)
   const jsonNewsAPIs = [
-    // NewsAPI.org headlines (if no key, try public endpoints)
-    "https://newsapi.org/v2/top-headlines?country=us&category=business&pageSize=10",
     // Alternative: Use public RSS-to-JSON converters for gold-specific sources
     `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(
       "https://feeds.finance.yahoo.com/rss/2.0/headline?s=XAUUSD=X&region=US&lang=en-US"

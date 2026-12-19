@@ -1,3 +1,4 @@
+import { SHOW_DEMO_WIDGETS } from '../../config/launch';
 import { motion } from 'motion/react';
 import { TrendingUp, TrendingDown } from 'lucide-react';
 import { useDataIntegration } from '../../contexts/DataIntegrationContext';
@@ -46,8 +47,8 @@ export function LiveTicker() {
       { symbol: 'SPX', price: '5,842', change: 0.67 },
     ];
 
-    // Only show other markets if we have gold price data
-    if (goldPrice) {
+    // Only show other markets if we have gold price data (static values: demo only)
+    if (goldPrice && SHOW_DEMO_WIDGETS) {
       data.push(...otherMarkets);
     }
 

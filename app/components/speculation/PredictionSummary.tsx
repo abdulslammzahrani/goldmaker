@@ -73,9 +73,7 @@ export function PredictionSummary({
   }, [overallDirection, overallConfidence, lang]);
 
   // Get the next target
-  const nextTarget = targets.find(t => 
-    t.type === 'tp1' || (overallDirection === 'down' && t.type === 'tp1')
-  );
+  const nextTarget = targets.find(t => t.type === 'tp1');
 
   // Price change calculation
   const endPrediction = mainPrediction[mainPrediction.length - 1];
@@ -290,7 +288,7 @@ function PredictionTimeCard({ point, currentPrice, isFirst }: PredictionTimeCard
       }`}
       style={{ 
         backgroundColor: `${color}10`,
-        ringColor: isFirst ? color : 'transparent',
+        ...({ '--tw-ring-color': isFirst ? color : 'transparent' } as Record<string, string>),
       }}
     >
       {/* Time */}

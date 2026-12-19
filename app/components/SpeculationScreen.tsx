@@ -23,6 +23,7 @@ import {
   BarChart3
 } from 'lucide-react';
 import { useDataIntegration } from '../contexts/DataIntegrationContext';
+import { SHOW_DEMO_WIDGETS } from '../config/launch';
 import {
   generateSpeculationSnapshot,
   SpeculationSnapshot,
@@ -232,7 +233,7 @@ export function SpeculationScreen() {
     }
     
     // آخر fallback - استخدام آخر سعر مستقر
-    return stablePriceRef.current || 2650;
+    return stablePriceRef.current || 0;
   }, [unifiedCandleData, goldPrice?.price, stabilizePrice]);
 
   // Determine if bullish based on trend
@@ -288,6 +289,21 @@ export function SpeculationScreen() {
 
   const trendInfo = snapshot ? trendConfig[snapshot.trend.direction] : trendConfig.neutral;
   const speedInfo = snapshot ? speedConfig[snapshot.marketSpeed.speed] : speedConfig.moderate;
+
+  // Never show a placeholder price as if it were live: wait for a real quote.
+  if (!(effectiveCurrentPrice > 0)) {
+    return (
+      <div className="pb-24 min-h-[60vh] flex items-center justify-center px-6" dir="rtl">
+        <div className="max-w-sm w-full rounded-xl border border-zinc-800 bg-zinc-900/60 p-6 text-center">
+          <Activity className="w-8 h-8 mx-auto mb-3 text-[#F5C518] animate-pulse" />
+          <div className="text-sm font-medium text-white mb-1">جارٍ الاتصال بمصدر السعر المباشر…</div>
+          <div className="text-xs text-zinc-500 leading-relaxed">
+            لن نعرض أي سعر أو تحليل قبل وصول سعر حقيقي. إذا طال الانتظار، تحقق من اتصالك بالإنترنت.
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="pb-24 min-h-screen">
@@ -1099,6 +1115,7 @@ export function SpeculationScreen() {
           {/* ═══════════════════════════════════════════════════════════════════
               TECHNICAL INDICATORS (from Radar)
           ═══════════════════════════════════════════════════════════════════ */}
+          {SHOW_DEMO_WIDGETS && (
           <div className="w-full md:w-[calc(50%-0.5rem)] lg:w-[calc(50%-0.5rem)] min-w-[300px] max-w-[500px]">
             <div className="flex items-center gap-2 mb-3">
               <div className="flex-1 h-px bg-zinc-800" />
@@ -1115,6 +1132,7 @@ export function SpeculationScreen() {
 
             <TechnicalIndicators />
           </div>
+          )}
 
           {/* ═══════════════════════════════════════════════════════════════════
               AI ANALYSIS (from Radar)
@@ -1129,10 +1147,12 @@ export function SpeculationScreen() {
               </div>
               
               <div className="space-y-4">
-                <div>
+                {SHOW_DEMO_WIDGETS && (
+                <div className="pb-4 border-b border-zinc-800">
                   <PatternRecognition />
                 </div>
-                <div className="pt-4 border-t border-zinc-800">
+                )}
+                <div>
                   <PricePrediction />
                 </div>
               </div>

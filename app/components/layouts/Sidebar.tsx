@@ -7,14 +7,14 @@ import {
   HelpCircle,
   ChevronRight,
   User,
-  Activity,
-  Database,
   Brain,
   Zap,
 } from 'lucide-react';
 import { useLayout } from '../../contexts/LayoutContext';
 
-type NavItem = 'intel' | 'godview' | 'portfolio' | 'institutional' | 'news' | 'calendar' | 'prediction' | 'speculation';
+import type { NavItem } from '../../types/navigation';
+import { isScreenEnabled } from '../../config/launch';
+import { useAuth } from '../../contexts/AuthContext';
 
 interface SidebarProps {
   activeScreen: NavItem;
@@ -30,6 +30,7 @@ export function Sidebar({
   onOpenProfile
 }: SidebarProps) {
   const { sidebarCollapsed, toggleSidebar } = useLayout();
+  const { user } = useAuth();
 
   // Navigation items - ordered by priority
   const navItems = [
@@ -38,7 +39,7 @@ export function Sidebar({
     { id: 'news' as NavItem, icon: Newspaper, label: 'الأخبار', color: '#00E676' },
     { id: 'portfolio' as NavItem, icon: TrendingUp, label: 'التداول', color: '#F5C518' },
     { id: 'godview' as NavItem, icon: Eye, label: 'الرؤية الشاملة', color: '#7C4DFF', premium: true },
-  ];
+  ].filter((item) => isScreenEnabled(item.id));
 
   return (
     <motion.aside
@@ -196,27 +197,6 @@ export function Sidebar({
         </div>
       </nav>
 
-      {/* Footer - Status */}
-      <div className="p-4 border-t border-zinc-800">
-        {!sidebarCollapsed ? (
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-xs text-zinc-500">
-              <Activity className="w-3 h-3 text-[#00E676]" />
-              <span>السيرفر: نشط</span>
-            </div>
-            <div className="flex items-center gap-2 text-xs text-zinc-500">
-              <Database className="w-3 h-3 text-[#7C4DFF]" />
-              <span>قاعدة البيانات: متصلة</span>
-            </div>
-          </div>
-        ) : (
-          <div className="flex flex-col items-center gap-2">
-            <Activity className="w-4 h-4 text-[#00E676]" />
-            <Database className="w-4 h-4 text-[#7C4DFF]" />
-          </div>
-        )}
-      </div>
-
       {/* User Profile */}
       <div className="p-4 border-t border-zinc-800">
         <button 
@@ -229,8 +209,8 @@ export function Sidebar({
                 <User className="w-4 h-4 text-zinc-500" />
               </div>
               <div className="flex-1 min-w-0 text-right">
-                <div className="text-sm font-medium truncate">محمد أحمد</div>
-                <div className="text-xs text-zinc-500 truncate">Pro Account</div>
+                <div className="text-sm font-medium truncate">{user?.name ?? 'زائر'}</div>
+                <div className="text-xs text-zinc-500 truncate">{user ? user.email : 'الملف الشخصي'}</div>
               </div>
               <ChevronRight className="w-4 h-4 text-zinc-600" />
             </div>
