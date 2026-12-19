@@ -1,6 +1,7 @@
 import { motion } from "motion/react";
 import { Search, Bell, User, TrendingUp } from "lucide-react";
 import { useState } from "react";
+import { useDataIntegration } from "../../contexts/DataIntegrationContext";
 
 import type { NavItem } from '../../types/navigation';
 
@@ -14,6 +15,8 @@ export function DesktopTopBar({
   onOpenProfile,
 }: DesktopTopBarProps) {
   const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const { goldPrice } = useDataIntegration();
+  const priceChange = goldPrice?.changePercent24h ?? 0;
 
   const screenNames: Record<NavItem, string> = {
     intel: "استخبارات مالية",
@@ -75,27 +78,21 @@ export function DesktopTopBar({
       {/* Left: Quick Stats & Actions */}
       <div className="flex items-center gap-3">
         {/* Quick Price Indicator */}
-        <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 bg-zinc-800 rounded-lg border border-zinc-700">
-          <TrendingUp className="w-4 h-4 text-[#00E676]" />
-          <span className="text-xs font-mono text-zinc-400">$2,047.32</span>
-          <span className="text-xs font-mono text-[#00E676]">+0.45%</span>
-        </div>
+        {goldPrice && (
+          <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 bg-zinc-800 rounded-lg border border-zinc-700">
+            <TrendingUp className={`w-4 h-4 ${priceChange >= 0 ? "text-[#00E676]" : "text-[#FF1744] rotate-180"}`} />
+            <span className="text-xs font-mono text-zinc-400">
+              ${goldPrice.price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </span>
+            <span className={`text-xs font-mono ${priceChange >= 0 ? "text-[#00E676]" : "text-[#FF1744]"}`}>
+              {priceChange >= 0 ? "+" : ""}{priceChange.toFixed(2)}%
+            </span>
+          </div>
+        )}
 
         {/* Notifications */}
         <button className="relative w-10 h-10 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 rounded-lg flex items-center justify-center transition-all group">
           <Bell className="w-5 h-5 text-zinc-400 group-hover:text-white transition-colors" />
-          <motion.div
-            animate={{
-              scale: [1, 1.2, 1],
-            }}
-            transition={{
-              duration: 2,
-              repeat: Infinity,
-            }}
-            className="absolute -top-1 -left-1 w-5 h-5 bg-[#FF1744] rounded-full flex items-center justify-center text-[10px] font-bold text-white"
-          >
-            3
-          </motion.div>
         </button>
 
         {/* Profile */}

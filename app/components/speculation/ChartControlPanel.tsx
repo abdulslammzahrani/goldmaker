@@ -217,7 +217,7 @@ export function ChartControlPanel({
   return (
     <div className="relative">
       {/* Compact Header */}
-      <div className="flex items-center gap-2 bg-zinc-900/90 backdrop-blur-xl rounded-xl p-2 border border-zinc-800/50">
+      <div className="flex flex-wrap items-center gap-2 bg-zinc-900/90 backdrop-blur-xl rounded-xl p-2 border border-zinc-800/50">
         {/* Mode Selector Button */}
         <button
           onClick={() => setShowModeSelector(!showModeSelector)}

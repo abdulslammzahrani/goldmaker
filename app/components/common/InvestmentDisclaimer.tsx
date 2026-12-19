@@ -4,7 +4,7 @@
 export function InvestmentDisclaimer() {
   return (
     <p
-      className="mx-4 my-6 rounded-lg border border-zinc-800 bg-zinc-900/60 px-4 py-3 text-center text-xs leading-relaxed text-zinc-400"
+      className="mx-4 mt-6 mb-28 lg:mb-6 rounded-lg border border-zinc-800 bg-zinc-900/60 px-4 py-3 text-center text-xs leading-relaxed text-zinc-400"
       dir="rtl"
       role="note"
     >

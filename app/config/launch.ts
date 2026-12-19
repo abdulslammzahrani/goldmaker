@@ -18,3 +18,6 @@ export const DEFAULT_SCREEN: NavItem = 'speculation';
 export function isScreenEnabled(screen: NavItem): boolean {
   return SHOW_DEMO_SCREENS || LAUNCH_SCREENS.includes(screen);
 }
+
+/** Widgets inside real screens that still show static or random numbers. */
+export const SHOW_DEMO_WIDGETS = SHOW_DEMO_SCREENS;
