@@ -29,10 +29,13 @@ jobs:
   run:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash -eo pipefail {0}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -43,7 +46,7 @@ jobs:
 
       - name: Tests
         working-directory: model
-        run: python -m pytest -q tests
+        run: python -m pytest -q tests 2>&1 | tee -a ../run.log
 
       - name: Get the data branch
         if: github.event_name != 'pull_request'
@@ -71,7 +74,7 @@ jobs:
           mkdir -p ../gold-data
           args="--data-dir ../gold-data"
           if [ "${{ inputs.retrain }}" = "true" ]; then args="$args --retrain"; fi
-          python -m goldmodel daily $args
+          python -m goldmodel daily $args 2>&1 | tee -a ../run.log
 
       - name: Summary
         working-directory: model
@@ -84,6 +87,20 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
         run: |
           python3 -c "import json;print(json.dumps({'body': open('model/summary.md').read()}))" > body.json
+          gh api "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" --input body.json > /dev/null
+
+      - name: Post the error on the pull request
+        if: failure() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          log = open("run.log").read() if os.path.exists("run.log") else "(no log)"
+          body = "### فشل تشغيل نموذج الذهب\n\nآخر سطور السجل:\n\n```\n" + log[-6000:] + "\n```"
+          json.dump({"body": body}, open("body.json", "w"))
+          PY
           gh api "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" --input body.json > /dev/null
 
       - name: Upload dry-run output
