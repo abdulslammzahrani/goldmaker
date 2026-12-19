@@ -76,9 +76,9 @@ def fetch_all(data_dir: Path, now: datetime) -> tuple[pd.Series, dict[str, pd.Se
     fred = {}
     for sid in config.FRED_SERIES:
         try:
-            s = sources.fetch_fred(sid)
+            s, src = sources.fetch_macro(sid)
             save_series(raw / f"fred_{sid}.csv", s)
-            status[sid] = {"ok": True, "source": "FRED", "fetched_at": now.isoformat()}
+            status[sid] = {"ok": True, "source": src, "fetched_at": now.isoformat()}
         except Exception as exc:
             if not (raw / f"fred_{sid}.csv").exists():
                 raise
