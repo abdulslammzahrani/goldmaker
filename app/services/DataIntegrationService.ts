@@ -1003,7 +1003,11 @@ export async function getNewsFromNewsAPI(
 async function fetchRSSThroughProxy(url: string): Promise<string> {
   // Try multiple CORS proxy services - prioritize most reliable ones
   const proxies = [
-    // Most reliable proxies first
+    // Our own server-side fetcher first (api/rss.ts): fast, cached, no third party.
+    ...(API_PROXY_ENABLED
+      ? [{ url: `${typeof window !== "undefined" ? window.location.origin : ""}/api/rss?url=${encodeURIComponent(url)}`, parseJson: false }]
+      : []),
+    // Public CORS proxies as a fallback
     {
       url: `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
       parseJson: false,

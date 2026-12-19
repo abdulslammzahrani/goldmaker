@@ -677,11 +677,14 @@ export function DataIntegrationProvider({ children }: { children: ReactNode }) {
     setErrors({});
 
     try {
-      // Fetch all data in parallel
-      const [price, newsData, historical, fed, inf, sentiment] =
+      // News can take a while (many feeds). Start it now, but don't hold the
+      // price/chart screens on it.
+      const newsPromise = getNewsCached(false); // Use cache for initial load
+
+      // Fetch market data in parallel
+      const [price, historical, fed, inf, sentiment] =
         await Promise.all([
           getGoldPriceCached(),
-          getNewsCached(false), // Use cache for initial load
           getHistoricalData("15min"),
           getFedFundsRate(),
           getInflationData(),
@@ -689,6 +692,13 @@ export function DataIntegrationProvider({ children }: { children: ReactNode }) {
         ]);
 
       if (price) setGoldPrice(price);
+      setHistoricalData(historical);
+      if (fed) setFedRate(fed);
+      if (inf) setInflation(inf);
+      if (sentiment) setTwitterSentiment(sentiment);
+      setIsLoading(false);
+
+      const newsData = await newsPromise;
       setNews(newsData);
 
       // Auto-sync with NewsContext if available
@@ -708,11 +718,6 @@ export function DataIntegrationProvider({ children }: { children: ReactNode }) {
         }));
         newsContextSetter(newsItems);
       }
-
-      setHistoricalData(historical);
-      if (fed) setFedRate(fed);
-      if (inf) setInflation(inf);
-      if (sentiment) setTwitterSentiment(sentiment);
     } catch (error) {
       // Silent error
       setErrors({
