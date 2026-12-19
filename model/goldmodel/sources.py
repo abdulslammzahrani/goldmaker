@@ -50,7 +50,13 @@ def fetch_fred(series_id: str, start: str = config.HISTORY_START) -> pd.Series:
         obs = res.json()["observations"]
         s = pd.Series({o["date"]: o["value"] for o in obs})
     else:
-        res = _get("https://fred.stlouisfed.org/graph/fredgraph.csv", params={"id": series_id}, tries=3)
+        try:
+            res = _get("https://fred.stlouisfed.org/graph/fredgraph.csv", params={"id": series_id}, tries=2)
+        except RuntimeError as exc:
+            raise RuntimeError(
+                f"{exc}. FRED's public CSV endpoint often blocks cloud servers such as GitHub Actions: "
+                "add a free FRED API key as the FRED_API_KEY secret (https://fredaccount.stlouisfed.org/apikeys)."
+            ) from exc
         df = pd.read_csv(io.StringIO(res.text))
         s = pd.Series(df.iloc[:, 1].values, index=df.iloc[:, 0].values)
     s.index = pd.to_datetime(s.index)
