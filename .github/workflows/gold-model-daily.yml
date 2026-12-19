@@ -1,0 +1,107 @@
+# Daily gold model run (plan phase 0/1): fetch data, retrain weekly, predict,
+# score past predictions, and save everything to the `gold-data` branch.
+# On pull requests it runs the tests and a full dry run on real data, without saving.
+name: Gold model daily
+
+on:
+  schedule:
+    - cron: "30 22 * * *" # 22:30 UTC = 01:30 Riyadh, after the COMEX close
+  workflow_dispatch:
+    inputs:
+      retrain:
+        description: "Retrain and re-evaluate now"
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - "model/**"
+      - ".github/workflows/gold-*.yml"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: gold-data
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: model/requirements.txt
+
+      - name: Install
+        run: pip install -r model/requirements.txt
+
+      - name: Tests
+        working-directory: model
+        run: python -m pytest -q tests
+
+      - name: Get the data branch
+        if: github.event_name != 'pull_request'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          url="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads "$url" gold-data >/dev/null; then
+            git clone --depth 1 --branch gold-data "$url" gold-data
+          else
+            mkdir gold-data && cd gold-data
+            git init -b gold-data && git remote add origin "$url"
+          fi
+          cd gold-data
+          # This branch holds data only: never deploy it on Vercel.
+          [ -f vercel.json ] || echo '{ "git": { "deploymentEnabled": false } }' > vercel.json
+          cp ../model/DATA_BRANCH_README.md README.md
+
+      - name: Run the model
+        working-directory: model
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          GOLDAPI_KEY: ${{ secrets.GOLDAPI_KEY }}
+        run: |
+          mkdir -p ../gold-data
+          args="--data-dir ../gold-data"
+          if [ "${{ inputs.retrain }}" = "true" ]; then args="$args --retrain"; fi
+          python -m goldmodel daily $args
+
+      - name: Summary
+        working-directory: model
+        run: python -m goldmodel summary --data-dir ../gold-data | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Post the summary on the pull request
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          python3 -c "import json;print(json.dumps({'body': open('model/summary.md').read()}))" > body.json
+          gh api "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" --input body.json > /dev/null
+
+      - name: Upload dry-run output
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: gold-data-dry-run
+          path: |
+            gold-data/*.json
+            gold-data/*.csv
+
+      - name: Save to the data branch
+        if: github.event_name != 'pull_request'
+        working-directory: gold-data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -q -m "data: daily run $(date -u +%F)"
+          git push origin HEAD:gold-data

@@ -55,3 +55,8 @@ dist-ssr
 
 
 
+
+# gold model
+__pycache__/
+.pytest_cache/
+/gold-data/
