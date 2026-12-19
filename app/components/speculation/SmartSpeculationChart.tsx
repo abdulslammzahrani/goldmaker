@@ -271,7 +271,7 @@ export function SmartSpeculationChart({
       currentPrice,
       historicalPrices: candleData.map(c => c.close),
       srAnalysis: srAnalysis || undefined,
-      fibSetup: fibAnalysis?.primarySetup,
+      fibSetup: fibAnalysis?.primarySetup ?? undefined,
       smcAnalysis: smcAnalysis || undefined,
       newsAnalysis: undefined, // Can be connected to NewsContext
       technicalIndicators: narrativeAnalysis ? {
@@ -763,7 +763,7 @@ export function SmartSpeculationChart({
                     strokeDasharray="8 4"
                     dot={(props: any) => {
                       const { cx, cy, payload } = props;
-                      if (!payload.isPrediction || !cx || !cy) return null;
+                      if (!payload.isPrediction || !cx || !cy) return <g key={`pred-dot-empty-${props.index}`} />;
                       return (
                         <circle
                           cx={cx}

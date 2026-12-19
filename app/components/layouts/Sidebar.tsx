@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { useLayout } from '../../contexts/LayoutContext';
 
-type NavItem = 'intel' | 'godview' | 'portfolio' | 'institutional' | 'news' | 'calendar' | 'prediction' | 'speculation';
+import type { NavItem } from '../../types/navigation';
 
 interface SidebarProps {
   activeScreen: NavItem;

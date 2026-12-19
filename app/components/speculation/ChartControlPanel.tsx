@@ -41,7 +41,7 @@ export interface ChartLayerConfig {
   id: string;
   name: string;
   nameAr: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
   enabled: boolean;
   color: string;
 }
@@ -132,7 +132,7 @@ const TRADING_MODES: {
   nameAr: string;
   description: string;
   descriptionAr: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
   color: string;
   defaultLayers: string[];
 }[] = [

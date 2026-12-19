@@ -424,7 +424,7 @@ export class SmartAlertsService {
       takeProfit: recommendation.targetPrice,
       reasoning: recommendation.reasons.join('. '),
       reasoningAr: recommendation.reasonsAr.join('. '),
-      riskLevel: recommendation.riskLevel,
+      riskLevel: recommendation.riskLevel === 'extreme' ? 'high' : recommendation.riskLevel,
       riskRewardRatio: recommendation.riskRewardRatio,
     };
   }

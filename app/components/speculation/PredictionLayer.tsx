@@ -377,7 +377,7 @@ export function ScenarioSelector({
             style={{
               backgroundColor: `${scenario.color}15`,
               borderColor: scenario.color,
-              ringColor: scenario.color,
+              ...({ '--tw-ring-color': scenario.color } as Record<string, string>),
             }}
           >
             <div 

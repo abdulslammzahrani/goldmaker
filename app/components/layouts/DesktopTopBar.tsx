@@ -2,15 +2,7 @@ import { motion } from "motion/react";
 import { Search, Bell, User, TrendingUp } from "lucide-react";
 import { useState } from "react";
 
-type NavItem =
-  | "radar"
-  | "intel"
-  | "godview"
-  | "portfolio"
-  | "institutional"
-  | "news"
-  | "calendar"
-  | "prediction";
+import type { NavItem } from '../../types/navigation';
 
 interface DesktopTopBarProps {
   activeScreen: NavItem;
@@ -24,7 +16,6 @@ export function DesktopTopBar({
   const [isSearchFocused, setIsSearchFocused] = useState(false);
 
   const screenNames: Record<NavItem, string> = {
-    radar: "رادار السوق",
     intel: "استخبارات مالية",
     godview: "الرؤية الإلهية",
     portfolio: "المحفظة",
@@ -32,6 +23,7 @@ export function DesktopTopBar({
     news: "الأخبار الحية",
     calendar: "التقويم الاقتصادي",
     prediction: "التنبؤ الذكي",
+    speculation: "المضاربة",
   };
 
   return (

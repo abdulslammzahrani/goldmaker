@@ -1,7 +1,7 @@
 import { motion } from 'motion/react';
 import { Newspaper, Eye, TrendingUp, Brain, Zap } from 'lucide-react';
 
-type NavItem = 'intel' | 'godview' | 'portfolio' | 'institutional' | 'news' | 'calendar' | 'prediction' | 'speculation';
+import type { NavItem } from '../types/navigation';
 
 interface BottomNavProps {
   active: NavItem;

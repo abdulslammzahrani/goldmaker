@@ -4,16 +4,7 @@ import { Sidebar } from "./Sidebar";
 import { LivePanel } from "./LivePanel";
 import { DesktopTopBar } from "./DesktopTopBar";
 
-type NavItem =
-  | "radar"
-  | "intel"
-  | "godview"
-  | "portfolio"
-  | "institutional"
-  | "news"
-  | "calendar"
-  | "prediction"
-  | "speculation";
+import type { NavItem } from '../../types/navigation';
 
 interface DesktopLayoutProps {
   children: ReactNode;

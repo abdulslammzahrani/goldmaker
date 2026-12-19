@@ -457,6 +457,16 @@ class PredictionTrackingService {
   }
 
   /**
+   * تحديث حقول تنبؤ
+   */
+  async updatePrediction(
+    id: string,
+    updates: Partial<TrackedPrediction>
+  ): Promise<void> {
+    await this.db.updatePrediction(id, updates);
+  }
+
+  /**
    * تحديث دقة التنبؤ
    */
   async updatePredictionAccuracy(
@@ -505,5 +515,4 @@ export function getPredictionTrackingService(): PredictionTrackingService {
   return instance;
 }
 
-export type { TrackedPrediction, PredictionAccuracy };
 

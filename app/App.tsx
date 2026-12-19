@@ -23,7 +23,7 @@ import { NewsProvider } from './contexts/NewsContext';
 import { DataIntegrationProvider } from './contexts/DataIntegrationContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
-type NavItem = 'intel' | 'godview' | 'portfolio' | 'institutional' | 'news' | 'calendar' | 'prediction' | 'speculation';
+import type { NavItem } from './types/navigation';
 
 function AppContent() {
   const [activeScreen, setActiveScreen] = useState<NavItem>('speculation');

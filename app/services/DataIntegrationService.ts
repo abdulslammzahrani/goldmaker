@@ -142,6 +142,10 @@ export interface GoldPriceData {
   change24h: number;
   changePercent24h: number;
   source: string;
+  dayHigh?: number;
+  dayLow?: number;
+  volume?: number;
+  avgVolume?: number;
 }
 
 export interface NewsArticle {
