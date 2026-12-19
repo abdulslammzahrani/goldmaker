@@ -232,27 +232,35 @@ interface APIConfig {
   };
 }
 
-// Get API keys from environment variables
+// Paid APIs are called through our own server proxy (/api/proxy, see api/proxy.ts),
+// which adds the secret keys on the server. The keys are never in the browser bundle.
+// Set VITE_ENABLE_API_PROXY=false to turn these sources off (for example with plain `vite dev`).
+const API_PROXY_ENABLED = import.meta.env.VITE_ENABLE_API_PROXY !== "false";
+const PROXY_FLAG = API_PROXY_ENABLED ? "server" : "";
+const proxyBase = (provider: string) =>
+  `${typeof window !== "undefined" ? window.location.origin : ""}/api/proxy/${provider}`;
+
 const getAPIConfig = (): APIConfig => {
   return {
     goldAPI: {
-      apiKey: import.meta.env.VITE_GOLDAPI_KEY || "",
-      baseUrl: "https://www.goldapi.io/api",
+      apiKey: PROXY_FLAG,
+      baseUrl: proxyBase("goldapi"),
     },
     newsAPI: {
-      apiKey: import.meta.env.VITE_NEWSAPI_KEY || "",
-      baseUrl: "https://newsapi.org/v2",
+      apiKey: PROXY_FLAG,
+      baseUrl: proxyBase("newsapi"),
     },
     alphaVantage: {
-      apiKey: import.meta.env.VITE_ALPHA_VANTAGE_KEY || "",
-      baseUrl: "https://www.alphavantage.co/query",
+      apiKey: PROXY_FLAG,
+      baseUrl: proxyBase("alphavantage"),
     },
     fred: {
-      apiKey: import.meta.env.VITE_FRED_API_KEY || "",
-      baseUrl: "https://api.stlouisfed.org/fred",
+      apiKey: PROXY_FLAG,
+      baseUrl: proxyBase("fred"),
     },
     twitter: {
-      bearerToken: import.meta.env.VITE_TWITTER_BEARER_TOKEN || "",
+      // Not proxied yet: a bearer token must never be shipped to the browser.
+      bearerToken: "",
       baseUrl: "https://api.twitter.com/2",
     },
     binance: {
@@ -1410,8 +1418,6 @@ export async function getNews(): Promise<NewsArticle[]> {
 
   // Try JSON-based news APIs first (better CORS support)
   const jsonNewsAPIs = [
-    // NewsAPI.org headlines (if no key, try public endpoints)
-    "https://newsapi.org/v2/top-headlines?country=us&category=business&pageSize=10",
     // Alternative: Use public RSS-to-JSON converters for gold-specific sources
     `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(
       "https://feeds.finance.yahoo.com/rss/2.0/headline?s=XAUUSD=X&region=US&lang=en-US"

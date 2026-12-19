@@ -84,7 +84,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           // Fallback to localStorage for mock auth
           if (typeof window !== 'undefined') {
             const saved = localStorage.getItem('user');
-            const savedAdmin = localStorage.getItem('adminUser');
+            // Admin sessions are never restored from localStorage: it is user-editable.
+            localStorage.removeItem('adminUser');
             
             if (saved) {
               try {
@@ -95,14 +96,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               }
             }
             
-            if (savedAdmin) {
-              try {
-                setAdminUser(JSON.parse(savedAdmin));
-              } catch (error) {
-                console.error('Error parsing saved admin user:', error);
-                localStorage.removeItem('adminUser');
-              }
-            }
           }
         }
       } catch (error) {
@@ -261,47 +254,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setUser(null);
           return true;
         }
-      } else {
-        // Fallback to mock admin authentication
-        const adminCredentials = {
-          email: 'admin@maker-ai.com',
-          password: 'admin123',
-        };
-
-        if (email === adminCredentials.email && password === adminCredentials.password) {
-          const newAdmin: User = {
-            id: 'admin-1',
-            name: 'مدير النظام',
-            email,
-            role: 'admin',
-          };
-          setAdminUser(newAdmin);
-          localStorage.setItem('adminUser', JSON.stringify(newAdmin));
-          return true;
-        }
       }
+      // No mock admin: without Supabase the admin panel cannot be opened.
       
       return false;
     } catch (error: any) {
       console.error('Admin login error:', error);
-      
-      // Fallback to mock if Supabase fails
-      const adminCredentials = {
-        email: 'admin@maker-ai.com',
-        password: 'admin123',
-      };
-
-      if (email === adminCredentials.email && password === adminCredentials.password && !isSupabaseConfigured()) {
-        const newAdmin: User = {
-          id: 'admin-1',
-          name: 'مدير النظام',
-          email,
-          role: 'admin',
-        };
-        setAdminUser(newAdmin);
-        localStorage.setItem('adminUser', JSON.stringify(newAdmin));
-        return true;
-      }
       
       return false;
     }

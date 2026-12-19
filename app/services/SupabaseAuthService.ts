@@ -7,7 +7,9 @@ import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
 // Get Supabase credentials from environment variables
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || '';
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+// Accept the legacy VITE_SUPABASE_KEY name too, so older .env files keep working.
+const SUPABASE_ANON_KEY =
+  import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.VITE_SUPABASE_KEY || '';
 
 let supabaseClient: SupabaseClient | null = null;
 
@@ -158,32 +160,35 @@ export function onAuthStateChange(callback: (event: string, session: any) => voi
 /**
  * Check if user is admin (based on email or user metadata)
  */
-export async function isAdminUser(email: string): Promise<boolean> {
+export async function isAdminUser(_email?: string): Promise<boolean> {
   const supabase = getSupabaseClient();
-  
+
+  // Without Supabase there is no trusted way to verify an admin, so nobody is one.
   if (!supabase) {
-    // Fallback: check if email matches admin pattern
-    return email === 'admin@maker-ai.com' || email.endsWith('@maker-ai.com');
+    return false;
   }
 
   try {
-    // Check user metadata or a custom admin table
+    // The role is read only from the user_roles table, which users cannot write to
+    // (see supabase/migrations). Email domains and user_metadata are not trusted:
+    // any user can edit their own user_metadata.
+    const user = await getCurrentUser();
+    if (!user) return false;
+
     const { data, error } = await supabase
       .from('user_roles')
       .select('role')
-      .eq('email', email)
-      .single();
+      .eq('user_id', user.id)
+      .maybeSingle();
 
     if (error || !data) {
-      // Fallback: check user metadata
-      const user = await getCurrentUser();
-      return user?.user_metadata?.role === 'admin' || email.endsWith('@maker-ai.com');
+      return false;
     }
 
     return data.role === 'admin';
   } catch (error) {
     console.error('Error checking admin status:', error);
-    return email.endsWith('@maker-ai.com');
+    return false;
   }
 }
 
