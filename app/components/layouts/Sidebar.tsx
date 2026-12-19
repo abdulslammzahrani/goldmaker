@@ -15,6 +15,7 @@ import {
 import { useLayout } from '../../contexts/LayoutContext';
 
 import type { NavItem } from '../../types/navigation';
+import { isScreenEnabled } from '../../config/launch';
 
 interface SidebarProps {
   activeScreen: NavItem;
@@ -38,7 +39,7 @@ export function Sidebar({
     { id: 'news' as NavItem, icon: Newspaper, label: 'الأخبار', color: '#00E676' },
     { id: 'portfolio' as NavItem, icon: TrendingUp, label: 'التداول', color: '#F5C518' },
     { id: 'godview' as NavItem, icon: Eye, label: 'الرؤية الشاملة', color: '#7C4DFF', premium: true },
-  ];
+  ].filter((item) => isScreenEnabled(item.id));
 
   return (
     <motion.aside

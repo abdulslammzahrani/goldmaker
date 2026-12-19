@@ -1,32 +1,39 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Toaster } from 'sonner';
 import { User } from 'lucide-react';
 import { BottomNav } from './components/BottomNav';
-import { IntelScreen } from './components/IntelScreen';
-import { GodViewScreen } from './components/GodViewScreen';
-import { PortfolioScreen } from './components/PortfolioScreen';
-import { InstitutionalRadar } from './components/InstitutionalRadar';
-import { NewsScreen } from './components/NewsScreen';
-import { CalendarScreen } from './components/CalendarScreen';
-import { PredictionScreen } from './components/PredictionScreen';
 import { SpeculationScreen } from './components/SpeculationScreen';
+import { InvestmentDisclaimer } from './components/common/InvestmentDisclaimer';
+import { DEFAULT_SCREEN, isScreenEnabled } from './config/launch';
 import { TerminalLoader } from './components/TerminalLoader';
 import { ProfileModal } from './components/ProfileModal';
 import { LayoutProvider, useLayout } from './contexts/LayoutContext';
 import { DesktopLayout } from './components/layouts/DesktopLayout';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { AdminRoute } from './components/admin/AdminRoute';
-import { AdminLayout } from './components/admin/AdminLayout';
-import { AdminAccessButton } from './components/admin/AdminAccessButton';
 import { NewsProvider } from './contexts/NewsContext';
 import { DataIntegrationProvider } from './contexts/DataIntegrationContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
 import type { NavItem } from './types/navigation';
 
+// Screens other than the default one are loaded on demand to keep the first load small.
+const IntelScreen = lazy(() => import('./components/IntelScreen').then((m) => ({ default: m.IntelScreen })));
+const GodViewScreen = lazy(() => import('./components/GodViewScreen').then((m) => ({ default: m.GodViewScreen })));
+const PortfolioScreen = lazy(() => import('./components/PortfolioScreen').then((m) => ({ default: m.PortfolioScreen })));
+const InstitutionalRadar = lazy(() => import('./components/InstitutionalRadar').then((m) => ({ default: m.InstitutionalRadar })));
+const NewsScreen = lazy(() => import('./components/NewsScreen').then((m) => ({ default: m.NewsScreen })));
+const CalendarScreen = lazy(() => import('./components/CalendarScreen').then((m) => ({ default: m.CalendarScreen })));
+const PredictionScreen = lazy(() => import('./components/PredictionScreen').then((m) => ({ default: m.PredictionScreen })));
+const AdminLayout = lazy(() => import('./components/admin/AdminLayout').then((m) => ({ default: m.AdminLayout })));
+
+const ScreenFallback = () => (
+  <div className="flex min-h-[40vh] items-center justify-center text-sm text-zinc-500">جارٍ التحميل…</div>
+);
+
 function AppContent() {
-  const [activeScreen, setActiveScreen] = useState<NavItem>('speculation');
+  const [activeScreen, setActiveScreen] = useState<NavItem>(DEFAULT_SCREEN);
   const [isOnline] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -88,7 +95,9 @@ function AppContent() {
   if (isAdminRoute) {
     return (
       <AdminRoute>
-        <AdminLayout />
+        <Suspense fallback={<ScreenFallback />}>
+          <AdminLayout />
+        </Suspense>
       </AdminRoute>
     );
   }
@@ -97,8 +106,16 @@ function AppContent() {
     return <TerminalLoader />;
   }
 
-  const renderScreen = () => {
-    switch (activeScreen) {
+  const renderScreen = () => (
+    <Suspense fallback={<ScreenFallback />}>
+      {renderScreenContent()}
+      <InvestmentDisclaimer />
+    </Suspense>
+  );
+
+  const renderScreenContent = () => {
+    const screen = isScreenEnabled(activeScreen) ? activeScreen : DEFAULT_SCREEN;
+    switch (screen) {
       case 'intel':
         return <IntelScreen />;
       case 'godview':
@@ -160,8 +177,6 @@ function AppContent() {
           onClose={() => setIsProfileOpen(false)}
         />
 
-        {/* Admin Access Button - Quick Access */}
-        <AdminAccessButton />
       </>
     );
   }
@@ -253,8 +268,6 @@ function AppContent() {
         onClose={() => setIsProfileOpen(false)}
       />
 
-      {/* Admin Access Button - Quick Access */}
-      <AdminAccessButton />
 
       {/* Global Scanline Overlay */}
       <div 
