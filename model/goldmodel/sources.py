@@ -19,10 +19,14 @@ import requests
 from . import config
 
 log = logging.getLogger(__name__)
-UA = {"user-agent": "goldmaker-model/1.0"}
+# FRED's public CSV endpoint stalls requests that do not look like a browser.
+UA = {
+    "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+    "accept": "text/csv,application/json;q=0.9,*/*;q=0.8",
+}
 
 
-def _get(url: str, *, params=None, headers=None, tries: int = 4, timeout: int = 30) -> requests.Response:
+def _get(url: str, *, params=None, headers=None, tries: int = 4, timeout: int = 60) -> requests.Response:
     last: Exception | None = None
     for attempt in range(tries):
         try:
@@ -46,7 +50,7 @@ def fetch_fred(series_id: str, start: str = config.HISTORY_START) -> pd.Series:
         obs = res.json()["observations"]
         s = pd.Series({o["date"]: o["value"] for o in obs})
     else:
-        res = _get("https://fred.stlouisfed.org/graph/fredgraph.csv", params={"id": series_id, "cosd": start})
+        res = _get("https://fred.stlouisfed.org/graph/fredgraph.csv", params={"id": series_id}, tries=3)
         df = pd.read_csv(io.StringIO(res.text))
         s = pd.Series(df.iloc[:, 1].values, index=df.iloc[:, 0].values)
     s.index = pd.to_datetime(s.index)
