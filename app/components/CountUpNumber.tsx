@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface CountUpNumberProps {
   end: number;
@@ -18,8 +18,13 @@ export function CountUpNumber({
   className = ''
 }: CountUpNumberProps) {
   const [count, setCount] = useState(0);
+  // Animate from the value currently shown, not from 0: live prices update every
+  // second, and restarting from 0 each time showed wrong numbers most of the time.
+  const fromRef = useRef(0);
+  const countRef = useRef(0);
 
   useEffect(() => {
+    fromRef.current = countRef.current;
     let startTime: number;
     let animationFrame: number;
 
@@ -29,7 +34,9 @@ export function CountUpNumber({
       
       // Easing function for smooth animation
       const easeOutQuart = 1 - Math.pow(1 - progress, 4);
-      setCount(end * easeOutQuart);
+      const value = fromRef.current + (end - fromRef.current) * easeOutQuart;
+      countRef.current = value;
+      setCount(value);
 
       if (progress < 1) {
         animationFrame = requestAnimationFrame(animate);
